@@ -31,7 +31,7 @@
     "url": "git+https://github.com/m13tLabs/renovate-validator.git"
   },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test",
     "example": "node bin/renovate-validator.mjs test --config examples/preset.json --cases examples/cases --junit reports/junit.xml"
   }
 }
