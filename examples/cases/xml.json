@@ -1,0 +1,12 @@
+{
+  "manager": "XML files",
+  "matchingFiles": ["pom.xml", "a/b.xml"],
+  "nonMatchingFiles": ["pom.xml.bak"],
+  "cases": [
+    {
+      "name": "version element after comment",
+      "content": "<!-- renovate: datasource=maven depName=org.foo:bar -->\n<barVersion>1.2.3</barVersion>\n",
+      "expected": [{ "datasource": "maven", "depName": "org.foo:bar", "currentValue": "1.2.3" }]
+    }
+  ]
+}

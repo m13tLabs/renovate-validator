@@ -1,0 +1,22 @@
+{
+  "manager": "YAML files",
+  "matchingFiles": ["values.yaml", "a/b.yml", "x.yaml.tpl", "x.yaml.gotmpl"],
+  "nonMatchingFiles": ["values.json", "yaml"],
+  "cases": [
+    {
+      "name": "_VERSION key",
+      "content": "# renovate: datasource=docker depName=alpine\nALPINE_VERSION: \"3.19.0\"\n",
+      "expected": [{ "datasource": "docker", "depName": "alpine", "currentValue": "3.19.0" }]
+    },
+    {
+      "name": "image tag key with registryUrl",
+      "content": "# renovate: datasource=docker depName=nginx registryUrl=https://registry.example.com\ntag: 1.25.3\n",
+      "expected": [{ "depName": "nginx", "registryUrl": "https://registry.example.com", "currentValue": "1.25.3" }]
+    },
+    {
+      "name": "camelCase Version key",
+      "content": "# renovate: datasource=helm depName=redis\nchartVersion: 18.0.1\n",
+      "expected": [{ "depName": "redis", "currentValue": "18.0.1" }]
+    }
+  ]
+}

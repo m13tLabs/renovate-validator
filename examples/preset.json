@@ -1,0 +1,124 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "labels": ["dependencies"],
+  "extends": [
+    ":enableVulnerabilityAlertsWithLabel(vulnerable)",
+    "config:recommended"
+  ],
+  "schedule": ["every weekday", "every weekend"],
+  "automergeSchedule": ["every weekday", "every weekend"],
+  "separateMinorPatch": true,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update _VERSION variables in Dockerfiles",
+      "managerFilePatterns": ["/(^|/|\\.)Dockerfile$/", "/(^|/|\\.)Dockerfile\\.[^/]*$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>.+?) depName=(?<depName>.+?)( extractVersion=(?<extractVersion>.+?))?( versioning=(?<versioning>.+?))?\\s(ENV|ARG) .*_VERSION=\"?(?<currentValue>.+?)\"?\\s"
+      ],
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}",
+      "versioningTemplate": "{{#if versioning}}{{versioning}}{{else}}semver{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Update version variables in YAML files",
+      "managerFilePatterns": ["/\\.y[a]?ml$/", "/\\.y[a]?ml\\.tpl$/", "/\\.y[a]?ml\\.gotmpl$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>.+?) depName=(?<depName>.+?)( versioning=(?<versioning>.+?))?( extractVersion=(?<extractVersion>.+?))?( allowedVersions=(?<allowedVersions>.+?))?( registryUrl=(?<registryUrl>.*?))?\\s.*_(?:VERSION|version):\\s?['\"]?(?<currentValue>[^\"'\\s]+)['\"]?",
+        "# renovate: datasource=(?<datasource>.*?) depName=(?<depName>.*?)( registryUrl=(?<registryUrl>.*?))?( extractVersion=(?<extractVersion>.+?))?( versioning=(?<versioning>.+?))?( allowedVersions=(?<allowedVersions>.+?))?\\s+(.*_VERSION|.*_version|.*?Version|default|version|value|image|tag):\\s?[\"']?(?<currentValue>[^\"'\\s]+)[\"']?",
+        "# renovate: datasource=(?<datasource>.*?) depName=(?<depName>.*?)( extractVersion=(?<extractVersion>.+?))?( versioning=(?<versioning>.+?))?( registryUrl=(?<registryUrl>.*?))?( allowedVersions=(?<allowedVersions>.+?))?\\s+(.*_VERSION|.*_version|.*?Version|default|version|value|image|tag):\\s?[\"']?(?<currentValue>[^\"'\\s]+)[\"']?"
+      ],
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}",
+      "versioningTemplate": "{{#if versioning}}{{versioning}}{{else}}semver{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Update _VERSION variables in XML files",
+      "managerFilePatterns": ["/\\.xml$/"],
+      "matchStrings": [
+        "<!-- renovate: datasource=(?<datasource>.+?) depName=(?<depName>.+?)( extractVersion=(?<extractVersion>.+?))?( versioning=(?<versioning>.+?))?( allowedVersions=(?<allowedVersions>.+?))?\\s+-->\\s+<.*Version>(?<currentValue>.+?)<\/.*Version>"
+      ],
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}",
+      "versioningTemplate": "{{#if versioning}}{{versioning}}{{else}}semver{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Update version variables in shell scripts",
+      "managerFilePatterns": ["/\\.sh$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>.+?) depName=(?<depName>.+?)( extractVersion=(?<extractVersion>.+?))?( versioning=(?<versioning>.+?))?( allowedVersions=(?<allowedVersions>.+?))?\\s.+=['\"]?(?<currentValue>[^'\"\\s]+)['\"]?"
+      ],
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}",
+      "versioningTemplate": "{{#if versioning}}{{versioning}}{{else}}semver{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Update version variables in Makefiles",
+      "managerFilePatterns": ["/Makefile/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>.+?) depName=(?<depName>.+?)( extractVersion=(?<extractVersion>.+?))?( versioning=(?<versioning>.+?))?( allowedVersions=(?<allowedVersions>.+?))?\\s.+=['\"]?(?<currentValue>[^'\"\\s]+)['\"]?"
+      ],
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}",
+      "versioningTemplate": "{{#if versioning}}{{versioning}}{{else}}semver{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "Update version variables in cmd scripts",
+      "managerFilePatterns": ["/\\.cmd$/"],
+      "matchStrings": [
+        "REM\\s*renovate:(?:\\s*datasource=(?<datasource>[a-z-]+?))(?:\\s*depName=(?<depName>[\\S]+?))(?:\\s*(?:lookupName|packageName)=(?<packageName>[\\S]+?))?(?:\\s*versioning=(?<versioning>[^\\s]+?))?\\s*\\n(?:[^=]+=\\s*['\"]?(?<currentValue>[\\S]+?)['\"])\\s*\\n*",
+        "REM\\s*renovate: datasource=(?<datasource>[a-z-]+?) depName=(?<depName>[^\\s]+?)(?: (lookupName|packageName)=(?<packageName>[^\\s]+?))?(?: extractVersion=(?<extractVersion>.*?))?(?: versioning=(?<versioning>[^\\s]+?))?\\s*.*?_VERSION=\"?(?<currentValue>.+?)\"?\\s"
+      ],
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}",
+      "versioningTemplate": "{{#if versioning}}{{versioning}}{{else}}semver{{/if}}"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Update references in readme",
+      "matchFileNames": ["README.md"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "additionalBranchPrefix": "docs-",
+      "automerge": true,
+      "dependencyDashboardApproval": false,
+      "semanticCommitType": "docs",
+      "groupName": "dependencies"
+    },
+    {
+      "description": "Use custom regex versioning for bitnami images",
+      "matchPackageNames": ["gcr.io/bitnami-containers/**", "bitnami/**"],
+      "matchDatasources": ["docker"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(:?-(?<compatibility>.*-r)(?<build>\\d+))?$"
+    },
+    {
+      "description": "automerge digests via branch to reduce noise",
+      "matchUpdateTypes": ["digest"],
+      "automergeType": "branch"
+    },
+    {
+      "description": "Automerge all maven dependencies",
+      "matchManagers": ["maven", "maven-wrapper"],
+      "automerge": true
+    },
+    {
+      "description": "Automerge gradle plugins",
+      "matchManagers": ["gradle"],
+      "matchDepTypes": ["plugin"],
+      "automerge": true
+    },
+    {
+      "description": "Automerge npm dev dependencies",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["devDependencies"],
+      "automerge": true
+    },
+    {
+      "matchDatasources": ["gitlab-releases", "gitlab-tags"],
+      "registryUrls": ["https://gitlab.m13t.de"]
+    }
+  ],
+  "rollbackPrs": true,
+  "automergeType": "pr",
+  "platformAutomerge": true,
+  "rebaseWhen": "auto"
+}

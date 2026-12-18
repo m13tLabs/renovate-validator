@@ -1,0 +1,12 @@
+{
+  "manager": "cmd scripts",
+  "matchingFiles": ["build.cmd"],
+  "nonMatchingFiles": ["build.bat"],
+  "cases": [
+    {
+      "name": "single-line _VERSION form",
+      "content": "REM renovate: datasource=github-releases depName=helm/helm\nSET HELM_VERSION=\"3.14.0\"\n",
+      "expected": [{ "depName": "helm/helm", "currentValue": "3.14.0" }]
+    }
+  ]
+}

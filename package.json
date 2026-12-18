@@ -1,0 +1,16 @@
+{
+  "name": "renovate-validator",
+  "version": "0.1.0",
+  "description": "Unit-test Renovate regex custom managers against fixtures, with JUnit output and optional renovate-config-validator integration.",
+  "keywords": ["renovate", "renovatebot", "regex", "custom-manager", "junit", "validator", "gitlab-ci"],
+  "license": "MIT",
+  "type": "module",
+  "bin": { "renovate-validator": "bin/renovate-validator.mjs" },
+  "files": ["bin", "src"],
+  "engines": { "node": ">=20" },
+  "repository": { "type": "git", "url": "git+https://github.com/m13tLabs/renovate-validator.git" },
+  "scripts": {
+    "test": "node --test test/",
+    "example": "node bin/renovate-validator.mjs test --config examples/preset.json --cases examples/cases --junit reports/junit.xml"
+  }
+}

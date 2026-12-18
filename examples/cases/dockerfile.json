@@ -1,0 +1,27 @@
+{
+  "manager": "Dockerfiles",
+  "matchingFiles": ["Dockerfile", "docker/Dockerfile", "app.Dockerfile", "Dockerfile.dev", "sub/Dockerfile.prod"],
+  "nonMatchingFiles": ["MyDockerfileX", "docker-compose.yml"],
+  "cases": [
+    {
+      "name": "ENV with quoted value",
+      "content": "FROM alpine\n# renovate: datasource=github-releases depName=helm/helm\nENV HELM_VERSION=\"3.14.0\"\nRUN true\n",
+      "expected": [{ "datasource": "github-releases", "depName": "helm/helm", "currentValue": "3.14.0" }]
+    },
+    {
+      "name": "ARG with unquoted value and optional versioning",
+      "content": "# renovate: datasource=npm depName=yarn versioning=npm\nARG YARN_VERSION=1.22.19\n",
+      "expected": [{ "datasource": "npm", "depName": "yarn", "versioning": "npm", "currentValue": "1.22.19" }]
+    },
+    {
+      "name": "extractVersion is captured",
+      "content": "# renovate: datasource=github-releases depName=kubernetes/kubernetes extractVersion=^v(?<version>.+)$\nENV KUBE_VERSION=1.29.1\n",
+      "expected": [{ "depName": "kubernetes/kubernetes", "extractVersion": "^v(?<version>.+)$", "currentValue": "1.29.1" }]
+    },
+    {
+      "name": "no annotation, no match",
+      "content": "FROM alpine\nENV FOO_VERSION=1.0.0\n",
+      "expected": []
+    }
+  ]
+}

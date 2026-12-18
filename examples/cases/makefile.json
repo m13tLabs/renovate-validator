@@ -1,0 +1,11 @@
+{
+  "manager": "Makefiles",
+  "matchingFiles": ["Makefile", "sub/Makefile"],
+  "cases": [
+    {
+      "name": "value is extracted completely",
+      "content": "# renovate: datasource=github-releases depName=helm/helm\nHELM_VERSION=3.14.0\n",
+      "expected": [{ "depName": "helm/helm", "currentValue": "3.14.0" }]
+    }
+  ]
+}
