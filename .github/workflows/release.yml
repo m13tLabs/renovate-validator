@@ -1,6 +1,7 @@
 name: Release
 
 on:
+  # Manual run: builds and pushes the Docker images, cuts the GitHub release.
   workflow_dispatch:
     inputs:
       release_type:
@@ -19,9 +20,13 @@ on:
         type: boolean
         required: false
         default: true
+  # Publishing the (draft) GitHub release publishes the package to npm.
+  release:
+    types: [published]
 
 jobs:
   release:
+    if: github.event_name == 'workflow_dispatch'
     uses: m13tLabs/gh-actions-templates/.github/workflows/docker-release.yml@main
     permissions:
       contents: read
@@ -39,3 +44,40 @@ jobs:
       # Keep package.json in step with the release tag.
       bump_command: npm version --no-git-tag-version "$RELEASE_VERSION"
     secrets: inherit
+
+  npm:
+    name: Publish to npm
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm provenance
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Verify package version matches the release tag
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          actual=$(node -p "require('./package.json').version")
+          if [ "v$actual" != "$TAG" ]; then
+            echo "package.json is $actual but the release tag is $TAG" >&2
+            exit 1
+          fi
+
+      - name: Test
+        run: npm test
+
+      - name: Publish
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
