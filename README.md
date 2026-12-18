@@ -9,7 +9,7 @@ Unit-test your Renovate **regex custom managers** against fixtures, and get a **
 ## Usage
 
 ```sh
-npx renovate-validator test --config default.json --cases tests/cases --junit reports/junit.xml
+npx @m13t/renovate-validator test --config default.json --cases tests/cases --junit reports/junit.xml
 ```
 
 | Option | |
