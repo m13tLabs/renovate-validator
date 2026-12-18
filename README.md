@@ -14,7 +14,7 @@ npx @m13t/renovate-validator test --config default.json --cases tests/cases --ju
 
 | Option | |
 |---|---|
-| `-c, --config` | Renovate preset/config with `customManagers` |
+| `-c, --config` | Renovate preset/config with `customManagers` (`.json` or `.json5`) |
 | `-t, --cases` | fixture file or directory of `*.json` |
 | `-j, --junit` | write a JUnit XML report |
 | `--validate` | run `renovate-config-validator --strict --no-global` first (needs Renovate installed) |

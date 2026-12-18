@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { loadSuites, runSuites } from '../src/runner.mjs';
 import { toJUnit } from '../src/junit.mjs';
+import { parseJson5 } from '../src/json5.mjs';
 
 const USAGE = `Usage: renovate-validator test --config <preset.json> --cases <dir|file> [options]
 
@@ -46,7 +47,8 @@ if (values.validate) {
   });
 }
 
-const preset = JSON.parse(readFileSync(values.config, 'utf8'));
+const raw = readFileSync(values.config, 'utf8');
+const preset = /\.json5$/i.test(values.config) ? parseJson5(raw) : JSON.parse(raw);
 results.push(...runSuites(preset, loadSuites(values.cases)));
 
 for (const r of results) console.log(`${r.failure ? '✖' : '✔'} ${r.suite} › ${r.name}${r.failure ? `\n    ${r.failure}` : ''}`);

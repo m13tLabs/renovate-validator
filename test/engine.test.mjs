@@ -55,3 +55,19 @@ test('CLI passes on the bundled example', () => {
   const r = spawnSync(process.execPath, [cli, 'test', '-c', 'examples/preset.json', '-t', 'examples/cases'], { encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout);
 });
+
+test('json5 parser', async () => {
+  const { parseJson5 } = await import('../src/json5.mjs');
+  const v = parseJson5(`// c
+  { $schema: 'x', /* c */ a: [1, 0x10, -Infinity,], "b": { c: "d\\n", }, e: true, }`);
+  assert.deepEqual(v, { $schema: 'x', a: [1, 16, -Infinity], b: { c: 'd\n' }, e: true });
+  assert.throws(() => parseJson5('{ a: }'), SyntaxError);
+});
+
+test('cli loads .json5 configs', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'rv-'));
+  writeFileSync(join(dir, 'p.json5'), `{ customManagers: [{ customType: 'regex', description: 'x', managerFilePatterns: ['/a$/'], matchStrings: ['v=(?<currentValue>\\\\d+)'], }], }`);
+  writeFileSync(join(dir, 'c.json'), JSON.stringify({ manager: 'x', matchingFiles: ['a'], cases: [{ name: 'n', content: 'v=1', expected: [{ currentValue: '1' }] }] }));
+  const r = spawnSync('node', [cli, 'test', '-c', join(dir, 'p.json5'), '-t', join(dir, 'c.json')], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});

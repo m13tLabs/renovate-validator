@@ -12,6 +12,7 @@ CLI that unit-tests Renovate regex custom managers against JSON fixtures and wri
 - `src/engine.mjs`: approximation of Renovate's regex manager (`managerFilePatterns`, `matchStrings`).
 - `src/runner.mjs`: loads fixtures, produces `{ suite, name, failure, time }` results.
 - `src/junit.mjs`: JUnit XML writer.
+- `src/json5.mjs`: dependency-free JSON5 parser, used for `.json5` configs.
 - `test/`: `node:test` unit tests and `image.bats` (Docker smoke test, needs `$IMAGE`).
 - `examples/`: sample preset + fixtures; also the CI integration test (`npm run example`).
 
