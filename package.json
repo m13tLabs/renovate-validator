@@ -1,6 +1,6 @@
 {
   "name": "@m13t/renovate-validator",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Unit-test Renovate regex custom managers against fixtures, with JUnit output and optional renovate-config-validator integration.",
   "keywords": [
     "renovate",
