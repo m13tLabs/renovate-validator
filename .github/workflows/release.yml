@@ -41,8 +41,8 @@ jobs:
       default_branch: ${{ github.ref_name }}
       draft_release: ${{ inputs.draft_release }}
       dockerhub: true
-      # Keep package.json in step with the release tag.
-      bump_command: npm version --no-git-tag-version "$RELEASE_VERSION"
+      # The template bumps version_file itself, so package.json needs no bump_command.
+      version_file: package.json
     secrets: inherit
 
   npm:
